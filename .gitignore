@@ -1,0 +1,16 @@
+# Credenciais - NUNCA versionar
+.env
+
+# Saidas geradas - NUNCA versionar (contem dados dos documentos)
+output/*
+!output/.gitkeep
+
+# Dados de entrada e gabarito - NUNCA versionar (PDFs/PII sensiveis)
+data/*
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/

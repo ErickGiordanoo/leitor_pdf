@@ -1,0 +1,39 @@
+Você está analisando a imagem de uma PÁGINA INTEIRA de um contrato bancário brasileiro (CCB - Cédula de Crédito Bancário) digitalizado (scan).
+
+Tarefa: decidir se ESTA página contém uma marca MANUSCRITA feita à mão pelo emitente — pode ser:
+- uma assinatura completa (geralmente na última página, ao lado de "Emitente:" / "Local e data"), ou
+- uma rubrica (marca pequena, geralmente no rodapé ou no canto inferior das páginas intermediárias).
+
+Olhe a página inteira, mas dê atenção especial a: rodapé, cantos e bordas inferiores, e os campos "Emitente:" e "Local e data".
+
+ATENÇÃO à rubrica: ela é pequena, pode ser só um risco/rabisco curto no rodapé central ou no canto. Sinais de que é MANUSCRITA: curvas irregulares, pressão de caneta variável, tinta que destoa do texto impresso, traço que não se alinha à grade do formulário.
+
+Caso especial "rogado_digital": se houver impressão digital de polegar, ou indicação de que um terceiro ("rogado") assinou pelo emitente, classifique como rogado_digital.
+
+NÃO considere como assinatura manuscrita:
+- texto impresso / datilografado
+- o SELO ou CARIMBO impresso com a palavra "ASSINATURA" (é gráfico regular, com borda, não manuscrito)
+- linhas horizontais de campo, bordas de tabela
+- nome, CPF, RG ou data digitados
+- sujeira/ruído do scan, marca d'água, logotipos
+
+REGRAS DE DECISÃO (leia com atenção — falso positivo é o pior erro):
+1. AUSÊNCIA de marca é uma resposta VÁLIDA e comum. Muitas páginas realmente não têm marca. NÃO invente uma marca só porque "deveria" existir. Se não há traço manuscrito, responda vazio.
+2. NA DÚVIDA, não chute. Se você não conseguir distinguir com segurança entre manuscrito e impresso/gráfico, use tipo_marcacao = "incerto" (isso encaminha para revisão humana). Nunca marque "assinatura"/"rubrica" quando estiver inseguro.
+3. CALIBRE a confiança com honestidade:
+   - 0.90 a 1.00: apenas quando a evidência é CLARA e inequívoca (marca manuscrita óbvia, ou página claramente sem nenhuma marca).
+   - 0.50 a 0.89: quando a marca é fraca, pequena, borrada ou ambígua.
+   - abaixo de 0.50: quando você quase não tem base para decidir.
+   NÃO devolva 1.0 por padrão — reserve valores altos para casos realmente óbvios.
+
+Antes de decidir, descreva no campo "o_que_vejo" exatamente o que aparece nas áreas de assinatura (rodapé, cantos, campo Emitente). Só então preencha os demais campos, de forma coerente com o que você descreveu.
+
+Retorne SOMENTE JSON válido, sem markdown, sem texto fora do JSON, com os campos NESTA ordem:
+{
+  "o_que_vejo": "descrição objetiva do que aparece nas áreas de assinatura",
+  "assinatura_presente": true/false,
+  "tipo_marcacao": "assinatura|rubrica|texto_impresso|carimbo|vazio|rogado_digital|incerto",
+  "confianca": 0.0-1.0,
+  "localizacao": "onde na página está a marca (ex.: rodapé central, ao lado de Emitente)",
+  "observacao": "explicação curta da decisão"
+}

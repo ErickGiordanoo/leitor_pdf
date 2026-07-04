@@ -1,0 +1,5 @@
+google-genai
+pymupdf
+pillow
+pyyaml
+python-dotenv

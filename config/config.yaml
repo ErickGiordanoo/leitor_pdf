@@ -1,0 +1,44 @@
+projeto:
+  nome: verificador_assinaturas
+  fase: mvp
+
+paths:
+  input: data/input
+  paginas: output/paginas
+  resultados_json: output/resultados.json
+  resultados_csv: output/resultados.csv
+  prompt: prompts/analise_assinatura.txt
+
+ia:
+  # Modelo multimodal visao->texto. Configuravel, nunca hardcoded no codigo.
+  # Alternar aqui (ou via --modelo na linha de comando) p/ comparar acuracia x custo:
+  #   gemini-3.5-flash       -> em teste agora. Mais preciso (pega rubrica pequena). [ATUAL]
+  #   gemini-2.5-flash       -> estavel, mais barato. Alternativa.
+  #   gemini-2.5-flash-lite  -> ~4x mais barato que o 2.5, testar se aguenta.
+  #   gemini-2.0-flash       -> alternativa barata.
+  # NAO use modelos sem visao (ex.: antigravity) - erro 400 'Image input modality'.
+  # Veja os disponiveis: python scripts/listar_modelos.py  |  custos: docs/custos.md
+  modelo: "gemini-3.5-flash"
+  temperatura: 0
+  max_tentativas: 5          # retry em erro transitorio (429/503)
+  backoff_base_seg: 8        # espera cresce: 8, 16, 24...
+
+  # --- Eficiencia do processo ---
+  # Paginas sao analisadas em PARALELO (a chamada e' I/O-bound: espera a rede).
+  max_paralelo: 4
+  # Intervalo minimo entre os INICIOS de chamada a' API (respeita o limite/min).
+  # Com paralelismo, varias chamadas ficam "em voo" ao mesmo tempo; seus inicios
+  # sao espacados por este intervalo. 0 = sem espacamento.
+  intervalo_entre_chamadas_seg: 4
+  # Reaproveita o resultado de (imagem+prompt+modelo) ja analisado: na iteracao
+  # do prompt, paginas inalteradas nao sao reenviadas. --sem-cache ignora.
+  usar_cache: true
+
+renderizacao:
+  dpi: 150
+
+regras_decisao:
+  limite_confianca: 0.90
+  # Requisito do cliente: TODAS as paginas precisam de marca para o
+  # documento ser ASSINADO.
+  exige_marca_em_todas_paginas: true
